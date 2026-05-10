@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZLAND_ACQ — SAP S/4HANA Land Acquisition | Fiori App</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --sap-blue: #0070f2;
+  --sap-blue-dark: #0040b0;
+  --sap-blue-light: #e8f3ff;
+  --sap-shell: #354a5e;
+  --sap-shell-dark: #223548;
+  --sap-white: #ffffff;
+  --sap-bg: #f5f6f7;
+  --sap-bg2: #eaecee;
+  --sap-border: #d9dbdd;
+  --sap-border2: #c2c4c7;
+  --sap-text: #1d2d3e;
+  --sap-text2: #556070;
+  --sap-text3: #8396a8;
+  --sap-success: #188918;
+  --sap-success-bg: #e8f5e8;
+  --sap-warning: #e76500;
+  --sap-warning-bg: #fff3e0;
+  --sap-error: #bb0000;
+  --sap-error-bg: #fff0f0;
+  --sap-info: #0a6ed1;
+  --sap-info-bg: #e8f3ff;
+  --sap-critical: #e76500;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.12);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.15);
+  --font: 'IBM Plex Sans', 'SAP72', '72', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font); background: var(--sap-bg); color: var(--sap-text); font-size: 14px; display: flex; flex-direction: column; }
+
+/* ═══ SAP SHELL HEADER ═══ */
+.sap-shell {
+  background: var(--sap-shell);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+.shell-logo { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; padding-right: 16px; border-right: 1px solid rgba(255,255,255,0.2); }
+.shell-logo .sap-badge { background: #fff; color: var(--sap-shell); font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 3px; letter-spacing: 0.08em; }
+.shell-app-title { color: rgba(255,255,255,0.9); font-size: 13.5px; font-weight: 500; flex: 1; padding-left: 14px; }
+.shell-user { display: flex; align-items: center; gap: 8px; }
+.shell-icon { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; cursor: pointer; transition: background 0.15s; }
+.shell-icon:hover { background: rgba(255,255,255,0.25); }
+.shell-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--sap-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+/* ═══ SECONDARY TOOLBAR ═══ */
+.secondary-bar {
+  background: var(--sap-white);
+  border-bottom: 1px solid var(--sap-border);
+  height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.nav-tab {
+  padding: 0 14px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--sap-text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  position: relative;
+}
+.nav-tab:hover { color: var(--sap-blue); background: var(--sap-blue-light); }
+.nav-tab.active { color: var(--sap-blue); border-bottom-color: var(--sap-blue); font-weight: 600; }
+.nav-tab .badge {
+  background: var(--sap-error);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 8px;
+  min-width: 16px;
+  text-align: center;
+}
+.nav-tab .badge.warn { background: var(--sap-warning); }
+.nav-tab .badge.info { background: var(--sap-info); }
+
+/* ═══ MAIN LAYOUT ═══ */
+.app-body { display: flex; flex: 1; overflow: hidden; }
+
+/* ═══ SIDEBAR ═══ */
+.sidebar {
+  width: 56px;
+  background: var(--sap-shell-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sb-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.6);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.sb-icon:hover, .sb-icon.active { background: rgba(255,255,255,0.12); color: #fff; }
+.sb-icon.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: var(--sap-blue); border-radius: 0 2px 2px 0; }
+.sb-sep { width: 28px; height: 1px; background: rgba(255,255,255,0.12); margin: 4px 0; }
+.sb-icon[title]:hover::after { content: attr(title); position: absolute; left: 48px; background: #1d2d3e; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; z-index: 100; pointer-events: none; }
+
+/* ═══ CONTENT AREA ═══ */
+.content-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+/* ═══ OBJECT PAGE HEADER ═══ */
+.obj-header {
+  background: var(--sap-white);
+  border-bottom: 1px solid var(--sap-border);
+  padding: 16px 24px 0;
+}
+.obj-header-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.obj-icon-box { width: 48px; height: 48px; background: var(--sap-blue-light); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.obj-title-area { flex: 1; }
+.obj-breadcrumb { font-size: 11px; color: var(--sap-text3); margin-bottom: 4px; }
+.obj-breadcrumb a { color: var(--sap-blue); cursor: pointer; }
+.obj-title { font-size: 20px; font-weight: 700; color: var(--sap-text); line-height: 1.2; }
+.obj-subtitle { font-size: 12.5px; color: var(--sap-text2); margin-top: 3px; font-family: var(--mono); }
+.obj-actions { display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; }
+.obj-kpi-bar { display: flex; gap: 0; border-top: 1px solid var(--sap-border); margin: 0 -24px; }
+.obj-kpi { padding: 10px 24px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--sap-border); cursor: pointer; transition: background 0.12s; }
+.obj-kpi:hover { background: var(--sap-blue-light); }
+.obj-kpi.active { background: var(--sap-blue-light); }
+.obj-kpi-label { font-size: 10px; color: var(--sap-text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.obj-kpi-value { font-size: 18px; font-weight: 700; color: var(--sap-blue); }
+.obj-kpi-value.success { color: var(--sap-success); }
+.obj-kpi-value.warning { color: var(--sap-warning); }
+.obj-kpi-value.error { color: var(--sap-error); }
+
+/* ═══ SECTION TABS ═══ */
+.section-tabs {
+  background: var(--sap-white);
+  border-bottom: 1px solid var(--sap-border);
+  padding: 0 24px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.sec-tab {
+  padding: 10px 18px;
+  font-size: 13px;
+  color: var(--sap-text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.sec-tab:hover { color: var(--sap-blue); }
+.sec-tab.active { color: var(--sap-blue); border-bottom-color: var(--sap-blue); font-weight: 600; }
+
+/* ═══ FORM SECTIONS ═══ */
+.form-body { padding: 20px 24px; }
+.form-section { background: var(--sap-white); border: 1px solid var(--sap-border); border-radius: var(--radius-lg); margin-bottom: 16px; overflow: hidden; }
+.form-section-header { padding: 12px 18px; background: var(--sap-bg); border-bottom: 1px solid var(--sap-border); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.form-section-title { font-size: 13px; font-weight: 600; color: var(--sap-text); flex: 1; display: flex; align-items: center; gap: 8px; }
+.form-section-title .ico { font-size: 15px; }
+.form-section-body { padding: 16px 18px; }
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; }
+.form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.form-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group.span2 { grid-column: span 2; }
+.form-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--sap-text2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.form-label .req { color: var(--sap-error); font-size: 13px; line-height: 1; }
+.form-control {
+  height: 36px;
+  border: 1px solid var(--sap-border2);
+  border-radius: var(--radius);
+  padding: 0 10px;
+  font-size: 13.5px;
+  color: var(--sap-text);
+  background: var(--sap-white);
+  font-family: var(--font);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+.form-control:focus { border-color: var(--sap-blue); box-shadow: 0 0 0 2px rgba(0,112,242,0.15); }
+.form-control:read-only { background: var(--sap-bg); color: var(--sap-text2); }
+.form-control.error { border-color: var(--sap-error); }
+select.form-control { cursor: pointer; }
+textarea.form-control { height: auto; padding: 8px 10px; resize: vertical; min-height: 60px; line-height: 1.5; }
+.form-control-display {
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0 10px;
+  font-size: 13.5px;
+  color: var(--sap-text);
+  background: var(--sap-bg);
+  display: flex;
+  align-items: center;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+/* ═══ BUTTONS ═══ */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 36px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid; transition: all 0.15s; font-family: var(--font); white-space: nowrap; }
+.btn-primary { background: var(--sap-blue); color: #fff; border-color: var(--sap-blue); }
+.btn-primary:hover { background: var(--sap-blue-dark); border-color: var(--sap-blue-dark); }
+.btn-secondary { background: #fff; color: var(--sap-blue); border-color: var(--sap-blue); }
+.btn-secondary:hover { background: var(--sap-blue-light); }
+.btn-ghost { background: #fff; color: var(--sap-text2); border-color: var(--sap-border2); }
+.btn-ghost:hover { background: var(--sap-bg); border-color: var(--sap-border); }
+.btn-danger { background: var(--sap-error); color: #fff; border-color: var(--sap-error); }
+.btn-success { background: var(--sap-success); color: #fff; border-color: var(--sap-success); }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.btn-icon { width: 36px; padding: 0; justify-content: center; }
+
+/* ═══ STATUS CHIPS ═══ */
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 2px 10px; border-radius: 12px; white-space: nowrap; }
+.chip::before { content: '●'; font-size: 7px; }
+.chip-success { background: var(--sap-success-bg); color: var(--sap-success); }
+.chip-warning { background: var(--sap-warning-bg); color: var(--sap-warning); }
+.chip-error { background: var(--sap-error-bg); color: var(--sap-error); }
+.chip-info { background: var(--sap-info-bg); color: var(--sap-info); }
+.chip-neutral { background: var(--sap-bg2); color: var(--sap-text2); }
+
+/* ═══ TABLES ═══ */
+.sap-table-wrap { overflow-x: auto; }
+.sap-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sap-table thead th { background: var(--sap-bg); border-bottom: 2px solid var(--sap-border2); padding: 9px 12px; text-align: left; font-size: 11.5px; font-weight: 700; color: var(--sap-text2); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; cursor: pointer; user-select: none; }
+.sap-table thead th:hover { background: var(--sap-bg2); color: var(--sap-blue); }
+.sap-table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--sap-border); vertical-align: middle; }
+.sap-table tbody tr:hover td { background: var(--sap-blue-light); cursor: pointer; }
+.sap-table tbody tr.selected td { background: #dceeff; }
+.sap-table tfoot td { padding: 8px 12px; background: var(--sap-bg); font-weight: 700; font-size: 12px; border-top: 2px solid var(--sap-border2); }
+
+/* ═══ LIST REPORT ═══ */
+.list-toolbar { background: var(--sap-white); border: 1px solid var(--sap-border); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.list-toolbar-title { font-size: 14px; font-weight: 700; flex: 1; }
+.search-field { display: flex; align-items: center; gap: 0; }
+.search-field input { height: 36px; border: 1px solid var(--sap-border2); border-right: none; border-radius: var(--radius) 0 0 var(--radius); padding: 0 12px; font-size: 13px; width: 220px; outline: none; font-family: var(--font); }
+.search-field input:focus { border-color: var(--sap-blue); }
+.search-field button { height: 36px; width: 36px; border: 1px solid var(--sap-border2); border-radius: 0 var(--radius) var(--radius) 0; background: var(--sap-bg); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+
+/* ═══ FI INTEGRATION PANEL ═══ */
+.fi-panel { background: linear-gradient(135deg, #1d2d3e 0%, #354a5e 100%); color: #fff; border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+.fi-panel h3 { font-size: 14px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.fi-modules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.fi-module { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: var(--radius); padding: 14px; cursor: pointer; transition: all 0.2s; }
+.fi-module:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
+.fi-module.active { background: rgba(0,112,242,0.3); border-color: var(--sap-blue); }
+.fi-module-code { font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+.fi-module-name { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+.fi-module-desc { font-size: 11px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+.fi-module-status { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.7); }
+.fi-dot { width: 7px; height: 7px; border-radius: 50%; background: #4caf50; }
+.fi-dot.pending { background: #ff9800; }
+
+/* ═══ ATTACHMENT PANEL ═══ */
+.attach-zone { border: 2px dashed var(--sap-border2); border-radius: var(--radius-lg); padding: 24px; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--sap-bg); }
+.attach-zone:hover { border-color: var(--sap-blue); background: var(--sap-blue-light); }
+.attach-zone p { font-size: 13px; color: var(--sap-text2); margin-top: 8px; }
+.attach-list { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.attach-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--sap-white); border: 1px solid var(--sap-border); border-radius: var(--radius); }
+.attach-item-icon { width: 36px; height: 36px; background: var(--sap-blue-light); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.attach-item-info { flex: 1; }
+.attach-item-name { font-size: 13px; font-weight: 500; color: var(--sap-text); }
+.attach-item-meta { font-size: 11px; color: var(--sap-text3); margin-top: 2px; }
+.attach-item-status { }
+
+/* ═══ MESSAGE STRIP ═══ */
+.msg-strip { border-radius: var(--radius); padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 16px; }
+.msg-strip.info { background: var(--sap-info-bg); border-left: 4px solid var(--sap-info); color: var(--sap-info); }
+.msg-strip.success { background: var(--sap-success-bg); border-left: 4px solid var(--sap-success); color: var(--sap-success); }
+.msg-strip.warning { background: var(--sap-warning-bg); border-left: 4px solid var(--sap-warning); color: var(--sap-warning); }
+.msg-strip.error { background: var(--sap-error-bg); border-left: 4px solid var(--sap-error); color: var(--sap-error); }
+
+/* ═══ WORKFLOW BAR ═══ */
+.workflow-bar { display: flex; align-items: center; gap: 0; margin-bottom: 20px; }
+.wf-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; position: relative; }
+.wf-step:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 60%; width: 80%; height: 2px; background: var(--sap-border2); }
+.wf-step.done::after { background: var(--sap-success); }
+.wf-step.active::after { background: var(--sap-blue); }
+.wf-circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--sap-border2); background: var(--sap-white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--sap-text3); z-index: 1; transition: all 0.2s; }
+.wf-step.done .wf-circle { background: var(--sap-success); border-color: var(--sap-success); color: #fff; }
+.wf-step.active .wf-circle { background: var(--sap-blue); border-color: var(--sap-blue); color: #fff; box-shadow: 0 0 0 4px rgba(0,112,242,0.2); }
+.wf-label { font-size: 11px; color: var(--sap-text3); text-align: center; line-height: 1.3; }
+.wf-step.active .wf-label { color: var(--sap-blue); font-weight: 600; }
+.wf-step.done .wf-label { color: var(--sap-success); }
+
+/* ═══ ABAP TECH SPEC ═══ */
+.code-block { background: #1e2a38; border-radius: var(--radius-lg); padding: 16px; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: #a8c7e8; overflow-x: auto; margin-bottom: 12px; }
+.code-block .kw { color: #7fc8f8; font-weight: 700; }
+.code-block .str { color: #a8e6a3; }
+.code-block .cmt { color: #5c7a99; font-style: italic; }
+.code-block .type { color: #f0c674; }
+.code-block .num { color: #d19a66; }
+.code-block .obj { color: #e8b4f8; }
+
+/* ═══ MODAL ═══ */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 500; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #fff; border-radius: var(--radius-lg); width: 640px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid var(--sap-border); display: flex; align-items: center; gap: 10px; }
+.modal-header h3 { font-size: 15px; font-weight: 700; flex: 1; }
+.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--sap-border); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ═══ TOAST ═══ */
+.toast-area { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #1d2d3e; color: #fff; border-radius: var(--radius-lg); padding: 12px 18px; font-size: 13px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-lg); transform: translateX(120%); transition: transform 0.3s ease; max-width: 360px; }
+.toast.show { transform: translateX(0); }
+.toast.success { border-left: 4px solid var(--sap-success); }
+.toast.warning { border-left: 4px solid var(--sap-warning); }
+.toast.error { border-left: 4px solid var(--sap-error); }
+.toast.info { border-left: 4px solid var(--sap-blue); }
+
+/* ═══ MISC ═══ */
+.divider { height: 1px; background: var(--sap-border); margin: 16px 0; }
+.label-value-row { display: flex; align-items: baseline; justify-content: space-between; padding: 6px 0; border-bottom: 1px dotted var(--sap-border); }
+.label-value-row:last-child { border-bottom: none; }
+.lv-label { font-size: 12px; color: var(--sap-text2); }
+.lv-value { font-size: 13px; font-weight: 500; font-family: var(--mono); }
+.page { display: none; }
+.page.active { display: flex; flex-direction: column; flex: 1; }
+.action-bar { background: var(--sap-white); border-bottom: 1px solid var(--sap-border); padding: 10px 24px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.spacer { flex: 1; }
+.count-badge { background: var(--sap-bg2); color: var(--sap-text2); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ SAP SHELL ═══════════════════════════════ -->
+<div class="sap-shell">
+  <div class="shell-logo">
+    <span class="sap-badge">SAP</span>
+    S/4HANA
+  </div>
+  <div class="shell-app-title">🏗 ZLAND_ACQ — Land Acquisition Management | Real Estate Module</div>
+  <div class="shell-user">
+    <div class="shell-icon" title="Notifications">🔔</div>
+    <div class="shell-icon" title="Help">❓</div>
+    <div class="shell-icon" title="Settings">⚙️</div>
+    <div class="shell-avatar" title="MASOOD.A">MA</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MODULE TABS ═══════════════════════════════ -->
+<div class="secondary-bar">
+  <div class="nav-tab active" onclick="switchModule('dashboard', this)">📊 Dashboard</div>
+  <div class="nav-tab" onclick="switchModule('khasra', this)">🗺️ Khasra Register <span class="badge info" id="khasra-count">2215</span></div>
+  <div class="nav-tab" onclick="switchModule('master', this)">📋 Land Master Data</div>
+  <div class="nav-tab" onclick="switchModule('title', this)">📜 Title & Ownership</div>
+  <div class="nav-tab" onclick="switchModule('landuse', this)">🏙️ Land Use & Approvals</div>
+  <div class="nav-tab" onclick="switchModule('finance', this)">💰 Commercial / Finance</div>
+  <div class="nav-tab" onclick="switchModule('fi', this)">🏦 FI Integration</div>
+  <div class="nav-tab" onclick="switchModule('attachments', this)">📎 Attachments <span class="badge warn">3</span></div>
+  <div class="nav-tab" onclick="switchModule('techspec', this)">⌨️ ABAP / Tech Spec</div>
+</div>
+
+<!-- ═══════════════════════════════ BODY ═══════════════════════════════ -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-icon active" title="Land Register" onclick="switchModule('dashboard',null)">🏠</div>
+    <div class="sb-icon" title="Create New Parcel" onclick="openNewParcel()">➕</div>
+    <div class="sb-icon" title="Search" onclick="switchModule('khasra',null)">🔍</div>
+    <div class="sb-sep"></div>
+    <div class="sb-icon" title="Reports">📈</div>
+    <div class="sb-icon" title="Workflow">🔄</div>
+    <div class="sb-icon" title="FI Postings" onclick="switchModule('fi',null)">💳</div>
+    <div class="sb-sep"></div>
+    <div class="sb-icon" title="Settings">⚙️</div>
+    <div class="sb-icon" title="Help">❓</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-area">
+
+    <!-- ════════════════ DASHBOARD ════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="obj-header">
+        <div class="obj-header-top">
+          <div class="obj-icon-box">🏗</div>
+          <div class="obj-title-area">
+            <div class="obj-breadcrumb"><a>Home</a> › Land Acquisition</div>
+            <div class="obj-title">Land Acquisition Register</div>
+            <div class="obj-subtitle">ZLAND_ACQ · Shalimar Group · As on 18-Feb-2026</div>
+          </div>
+          <div class="obj-actions">
+            <button class="btn btn-primary" onclick="openNewParcel()">＋ New Land Parcel</button>
+            <button class="btn btn-secondary" onclick="switchModule('fi',null)">⟳ Post to FI</button>
+            <button class="btn btn-ghost">⬇ Export</button>
+          </div>
+        </div>
+        <div class="obj-kpi-bar">
+          <div class="obj-kpi" onclick="switchModule('khasra',null)">
+            <div class="obj-kpi-label">Total Parcels</div>
+            <div class="obj-kpi-value">2,215</div>
+          </div>
+          <div class="obj-kpi">
+            <div class="obj-kpi-label">Area Acquired</div>
+            <div class="obj-kpi-value">282.67 Ha</div>
+          </div>
+          <div class="obj-kpi success">
+            <div class="obj-kpi-label">Mutation Done</div>
+            <div class="obj-kpi-value success">552</div>
+          </div>
+          <div class="obj-kpi">
+            <div class="obj-kpi-label">Mutation Pending</div>
+            <div class="obj-kpi-value warning">332</div>
+          </div>
+          <div class="obj-kpi" onclick="switchModule('khasra',null)">
+            <div class="obj-kpi-label">Disputed Parcels</div>
+            <div class="obj-kpi-value error">102</div>
+          </div>
+          <div class="obj-kpi" onclick="switchModule('fi',null)">
+            <div class="obj-kpi-label">FI Asset Records</div>
+            <div class="obj-kpi-value">1,847</div>
+          </div>
+          <div class="obj-kpi">
+            <div class="obj-kpi-label">Pending FI Postings</div>
+            <div class="obj-kpi-value warning">368</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-body">
+        <!-- Workflow -->
+        <div class="form-section">
+          <div class="form-section-header">
+            <div class="form-section-title"><span class="ico">🔄</span> Land Acquisition Workflow — End to End Process</div>
+          </div>
+          <div class="form-section-body">
+            <div class="workflow-bar">
+              <div class="wf-step done"><div class="wf-circle">✓</div><div class="wf-label">Khasra<br>Identification</div></div>
+              <div class="wf-step done"><div class="wf-circle">✓</div><div class="wf-label">Due Diligence<br>/ DDR</div></div>
+              <div class="wf-step active"><div class="wf-circle">3</div><div class="wf-label">Deed<br>Registration</div></div>
+              <div class="wf-step"><div class="wf-circle">4</div><div class="wf-label">Mutation<br>Entry</div></div>
+              <div class="wf-step"><div class="wf-circle">5</div><div class="wf-label">FI-AA Asset<br>Capitalisation</div></div>
+              <div class="wf-step"><div class="wf-circle">6</div><div class="wf-label">FI-AP Vendor<br>Payment</div></div>
+              <div class="wf-step"><div class="wf-circle">7</div><div class="wf-label">CLU / Layout<br>Approval</div></div>
+              <div class="wf-step"><div class="wf-circle">8</div><div class="wf-label">Encumbrance<br>Clearance</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick stats grid -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+          <div class="form-section">
+            <div class="form-section-header"><div class="form-section-title"><span class="ico">📍</span> Top Villages</div></div>
+            <div class="form-section-body" style="padding:0">
+              <table class="sap-table" style="font-size:12.5px">
+                <thead><tr><th>Village</th><th style="text-align:right">Parcels</th><th style="text-align:right">Area (Ha)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Baghamau</strong></td><td style="text-align:right">810</td><td style="text-align:right">82.34</td></tr>
+                  <tr><td><strong>Khajoorgaon</strong></td><td style="text-align:right">609</td><td style="text-align:right">95.21</td></tr>
+                  <tr><td><strong>Bakkas</strong></td><td style="text-align:right">217</td><td style="text-align:right">51.15</td></tr>
+                  <tr><td><strong>Ghaila</strong></td><td style="text-align:right">145</td><td style="text-align:right">28.40</td></tr>
+                  <tr><td><strong>Shivdhara</strong></td><td style="text-align:right">113</td><td style="text-align:right">11.64</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-header"><div class="form-section-title"><span class="ico">📑</span> Document Types</div></div>
+            <div class="form-section-body">
+              <div class="label-value-row"><span class="lv-label">Sale Deed</span><span class="lv-value">1,553</span></div>
+              <div class="label-value-row"><span class="lv-label">JDA (Collaboration)</span><span class="lv-value">162</span></div>
+              <div class="label-value-row"><span class="lv-label">Lease Deed</span><span class="lv-value">81</span></div>
+              <div class="label-value-row"><span class="lv-label">ATS</span><span class="lv-value">15</span></div>
+              <div class="label-value-row"><span class="lv-label">Non Purchased</span><span class="lv-value">15</span></div>
+              <div class="label-value-row"><span class="lv-label">Exchange Deed</span><span class="lv-value">6</span></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-header"><div class="form-section-title"><span class="ico">🏦</span> FI Module Status</div></div>
+            <div class="form-section-body">
+              <div class="label-value-row"><span class="lv-label">FI-AA Assets Created</span><span class="lv-value" style="color:var(--sap-success)">1,847</span></div>
+              <div class="label-value-row"><span class="lv-label">Pending Capitalisation</span><span class="lv-value" style="color:var(--sap-warning)">368</span></div>
+              <div class="label-value-row"><span class="lv-label">FI-AP Vendors Linked</span><span class="lv-value">643</span></div>
+              <div class="label-value-row"><span class="lv-label">FI-AP Open Items</span><span class="lv-value" style="color:var(--sap-warning)">47</span></div>
+              <div class="label-value-row"><span class="lv-label">GL Posted (Total ₹)</span><span class="lv-value">₹ 8,42,60,000</span></div>
+              <div class="label-value-row"><span class="lv-label">GL Pending Postings</span><span class="lv-value" style="color:var(--sap-error)">12</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="msg-strip info">ℹ️ <strong>ABAP Program ZLAND_FI_POST</strong> is scheduled to run daily at 00:00 to sync land parcel data with FI Asset Accounting (FI-AA). Next run: <strong>19-Feb-2026 00:00 IST</strong></div>
+      </div>
+    </div>
+
+    <!-- ════════════════ KHASRA REGISTER (Z Screen) ════════════════ -->
+    <div class="page" id="page-khasra">
+      <div class="action-bar">
+        <strong style="font-size:14px">🗺️ Khasra Unit Register — Z Screen (ZLAND_KHASRA)</strong>
+        <span class="count-badge">2,215 records</span>
+        <div class="spacer"></div>
+        <div class="search-field">
+          <input type="text" id="khasra-search" placeholder="Search village, khasra, seller..." oninput="filterKhasra(this.value)">
+          <button>🔍</button>
+        </div>
+        <select class="form-control" style="width:130px;height:36px" id="f-village-k" onchange="filterKhasra('')">
+          <option value="">All Villages</option>
+          <option>BAGHAMAU</option><option>KHAJOORGAON</option><option>BAKKAS</option>
+          <option>GHAILA</option><option>SHIVDHARA</option><option>MOHAMMADPUR CHOWKI</option>
+          <option>PURANPUR</option><option>ALI NAGAR</option><option>KEWADI</option><option>BHAISORA</option>
+        </select>
+        <select class="form-control" style="width:120px;height:36px" id="f-layout-k" onchange="filterKhasra('')">
+          <option value="">Layout: All</option><option>IN</option><option>OUT</option><option>PART</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="openNewParcel()">＋ New Khasra</button>
+        <button class="btn btn-ghost btn-sm">⬇ Export</button>
+      </div>
+      <div style="padding:16px;flex:1;overflow-y:auto">
+        <div class="form-section">
+          <div class="sap-table-wrap">
+            <table class="sap-table" id="khasra-table">
+              <thead>
+                <tr>
+                  <th>S.No.</th>
+                  <th>Village</th>
+                  <th>Khasra No.</th>
+                  <th>Min/Sub-div</th>
+                  <th>Area Khatauni (Ha)</th>
+                  <th>Area Purchased (Ha)</th>
+                  <th>Seller</th>
+                  <th>Purchaser</th>
+                  <th>Deed No.</th>
+                  <th>Date</th>
+                  <th>Doc Type</th>
+                  <th>Layout</th>
+                  <th>Mutation</th>
+                  <th>Dispute</th>
+                  <th>Rural/Urban</th>
+                  <th>Mortgage</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="khasra-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4">Total</td>
+                  <td id="kft-kh">—</td>
+                  <td id="kft-pur">—</td>
+                  <td colspan="11"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div style="padding:10px 16px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--sap-border);background:var(--sap-bg);font-size:12px;color:var(--sap-text2)">
+            <span id="khasra-page-info">Showing 1–50 of 2,215</span>
+            <div class="spacer"></div>
+            <button class="page-btn btn btn-ghost btn-sm" id="kp-prev" onclick="khasraPage(-1)">← Prev</button>
+            <span id="kp-num" style="font-size:12px;color:var(--sap-text2)"></span>
+            <button class="page-btn btn btn-ghost btn-sm" id="kp-next" onclick="khasraPage(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ LAND MASTER DATA ════════════════ -->
+    <div class="page" id="page-master">
+      <div class="action-bar">
+        <strong style="font-size:14px">📋 Land Master Data — ZLAND_MASTER</strong>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" onclick="showToast('success','Land Master record saved successfully. Land ID: LND-2026-2216 generated.')">💾 Save</button>
+        <button class="btn btn-ghost">✕ Cancel</button>
+      </div>
+      <div style="padding:16px 24px;flex:1;overflow-y:auto">
+        <div class="msg-strip info">ℹ️ Each Khasra parcel gets one unique Land Master record. <strong>Land ID</strong> is system-generated on save. This record drives FI-AA asset creation.</div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">🆔</span> System Identification</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label class="form-label">Land ID (System Generated)</label>
+                <div class="form-control-display">LND-2026-####</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Company Code <span class="req">*</span></label>
+                <select class="form-control"><option>1000 — Shalimar Corp Ltd</option><option>1100 — ANS Developers Pvt Ltd</option><option>1200 — Shalimar Lakecity Pvt Ltd</option><option>1300 — HBZ Heights Infra Pvt Ltd</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Project Name <span class="req">*</span></label>
+                <select class="form-control"><option>ONE WORLD</option><option>SHALIMAR PARADISE</option><option>GARDEN BAY</option><option>KHAJOORGAON TOWNSHIP</option><option>BAKKAS PROJECT</option><option>SHIVDHARA PURANPUR</option><option>SHALIMAR MANNAT</option><option>SHALIMAR EVARA</option><option>INDEPENDENT PROJECT</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-control"><option>Active</option><option>Draft</option><option>Archived</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">📍</span> Location Details</div></div>
+          <div class="form-section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">State <span class="req">*</span></label>
+                <select class="form-control"><option>Uttar Pradesh</option><option>Delhi NCR</option><option>Uttarakhand</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">District <span class="req">*</span></label>
+                <select class="form-control"><option>Lucknow</option><option>Barabanki</option><option>New Delhi</option><option>Ayodhya</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tehsil</label>
+                <input type="text" class="form-control" placeholder="e.g. Sadar, Malihabad">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Village / Gram <span class="req">*</span></label>
+                <select class="form-control" id="master-village">
+                  <option>BAGHAMAU</option><option>KHAJOORGAON</option><option>BAKKAS</option><option>GHAILA</option><option>SHIVDHARA</option><option>ALI NAGAR</option><option>MOHAMMADPUR CHOWKI</option><option>PURANPUR</option><option>BHAISORA</option><option>KEWADI</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Khasra / Survey No. <span class="req">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. 46, 47/KA, 86-B">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sub-Division / Min No.</label>
+                <input type="text" class="form-control" placeholder="e.g. /2, KA, BA">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Rural / Urban <span class="req">*</span></label>
+                <select class="form-control"><option>URBAN</option><option>RURAL</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location Hierarchy</label>
+                <input type="text" class="form-control" placeholder="e.g. UP > LKO > Baghamau Zone A" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label">GPS Coordinates</label>
+                <input type="text" class="form-control" placeholder="26.8467° N, 80.9462° E">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">📐</span> Area Details</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label class="form-label">Total Area (Hectare) <span class="req">*</span></label>
+                <input type="number" class="form-control" placeholder="0.0000" step="0.0001">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Purchased Area (Ha) <span class="req">*</span></label>
+                <input type="number" class="form-control" placeholder="0.0000" step="0.0001">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Area in Bigha</label>
+                <input type="number" class="form-control" placeholder="Auto-calculated" readonly style="background:var(--sap-bg)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Area in Acre</label>
+                <input type="number" class="form-control" placeholder="Auto-calculated" readonly style="background:var(--sap-bg)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Area in Sq. Meter</label>
+                <input type="number" class="form-control" placeholder="Auto-calculated" readonly style="background:var(--sap-bg)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Area as per Khatauni</label>
+                <input type="number" class="form-control" placeholder="0.0000">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Balance Area</label>
+                <div class="form-control-display" style="color:var(--sap-warning)">0.0000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ TITLE & OWNERSHIP ════════════════ -->
+    <div class="page" id="page-title">
+      <div class="action-bar">
+        <strong style="font-size:14px">📜 Title & Ownership Data — ZLAND_TITLE</strong>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" onclick="showToast('success','Title record saved. DDR check initiated.')">💾 Save & Initiate DDR</button>
+        <button class="btn btn-secondary" onclick="showToast('info','DDR Report generated. Download ready.')">📄 Generate DDR Report</button>
+        <button class="btn btn-ghost">✕ Cancel</button>
+      </div>
+      <div style="padding:16px 24px;flex:1;overflow-y:auto">
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">👥</span> Parties</div></div>
+          <div class="form-section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Seller Name <span class="req">*</span></label>
+                <input type="text" class="form-control" placeholder="Full legal name of seller">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Seller Father / Husband Name</label>
+                <input type="text" class="form-control" placeholder="S/o or W/o">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Seller Aadhaar / PAN</label>
+                <input type="text" class="form-control" placeholder="AADHAAR or PAN No.">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Purchaser Name <span class="req">*</span></label>
+                <select class="form-control"><option>ANS Developers Pvt Ltd</option><option>Shalimar Corp Ltd</option><option>Shalimar Lakecity Pvt Ltd</option><option>HBZ Heights Infra Pvt Ltd</option><option>Devrishi Developers Pvt Ltd</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">SAP Vendor Code (Seller)</label>
+                <div class="form-control-display">VND-####</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ownership Type <span class="req">*</span></label>
+                <select class="form-control"><option>Freehold</option><option>Leasehold</option><option>JV / Joint Venture</option><option>License</option><option>Exchange</option><option>Gift</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">📝</span> Deed & Registration</div></div>
+          <div class="form-section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Deed Type <span class="req">*</span></label>
+                <select class="form-control"><option>Sale Deed</option><option>JDA</option><option>Lease Deed</option><option>ATS</option><option>Exchange Deed</option><option>Gift Deed</option><option>Collaboration Agreement</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Deed Number <span class="req">*</span></label>
+                <input type="text" class="form-control" placeholder="e.g. 7548">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Registration Date <span class="req">*</span></label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sub-Registrar Office</label>
+                <input type="text" class="form-control" placeholder="e.g. Lucknow, Barabanki">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Original Deed Location</label>
+                <input type="text" class="form-control" placeholder="e.g. Cupboard 5, Rack 4">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Deed Scan Status</label>
+                <select class="form-control"><option>Scanned</option><option>Back White</option><option>Missing</option><option>Original Only</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">🔍</span> Status Flags</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label class="form-label">Possession Status</label>
+                <select class="form-control"><option>In Possession</option><option>Not In Possession</option><option>Under Dispute</option><option>Sold</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mutation Status <span class="req">*</span></label>
+                <select class="form-control"><option>DONE</option><option>NOT DONE</option><option>IN PROCESS</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Revenue Record Status</label>
+                <select class="form-control"><option>Scanned</option><option>Back White</option><option>Missing</option><option>Verified</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Encumbrance / Mortgage</label>
+                <select class="form-control"><option>Clear</option><option>SBI</option><option>KMBL</option><option>Axis Bank</option><option>ICICI Bank</option><option>Vistra</option><option>Original</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Dispute Flag</label>
+                <select class="form-control"><option>Clear</option><option>DISPUTED</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Dispute Details</label>
+                <input type="text" class="form-control" placeholder="Case No. / Court name">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sale Status</label>
+                <select class="form-control"><option>—</option><option>Complete &amp; Sold</option><option>In Possession</option><option>Under Construction</option><option>Under Lease</option><option>Gift Deed</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Layout Status</label>
+                <select class="form-control"><option>IN</option><option>OUT</option><option>PART</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ LAND USE & APPROVALS ════════════════ -->
+    <div class="page" id="page-landuse">
+      <div class="action-bar">
+        <strong style="font-size:14px">🏙️ Land Use & Approvals — ZLAND_APPROV</strong>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" onclick="showToast('success','Land use record saved.')">💾 Save</button>
+        <button class="btn btn-ghost">✕ Cancel</button>
+      </div>
+      <div style="padding:16px 24px;flex:1;overflow-y:auto">
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">🌾</span> Land Use Classification</div></div>
+          <div class="form-section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Existing Land Use</label>
+                <select class="form-control"><option>Agricultural</option><option>Residential</option><option>Commercial</option><option>Industrial</option><option>Gram Samaj</option><option>Government</option><option>Wasteland</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Proposed Land Use <span class="req">*</span></label>
+                <select class="form-control"><option>Residential Township</option><option>Commercial</option><option>Mixed Use</option><option>Group Housing</option><option>IT Park</option><option>Industrial</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Zoning Category</label>
+                <select class="form-control"><option>Residential Zone</option><option>Commercial Zone</option><option>Mixed Zone</option><option>Green Belt</option><option>No Development Zone</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">CLU / Conversion Status</label>
+                <select class="form-control"><option>Not Applied</option><option>Applied</option><option>Approved</option><option>Rejected</option><option>Not Required</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">FAR / FSI (if applicable)</label>
+                <input type="number" class="form-control" placeholder="e.g. 2.5" step="0.1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ground Coverage (%)</label>
+                <input type="number" class="form-control" placeholder="e.g. 40" step="1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">✅</span> Approvals</div></div>
+          <div class="form-section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Approval Authority</label>
+                <select class="form-control"><option>LDA — Lucknow Dev. Authority</option><option>BDA — Barabanki Dev. Authority</option><option>URERA</option><option>NITI Aayog</option><option>DM Office</option><option>Revenue Board</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Approval Reference No.</label>
+                <input type="text" class="form-control" placeholder="e.g. LDA/2024/1234">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Approval Date</label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Approval Validity Date</label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Layout Approval Status</label>
+                <select class="form-control"><option>IN — Within Layout</option><option>OUT — Outside Layout</option><option>PART — Partially Within</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">RERA Registration No.</label>
+                <input type="text" class="form-control" placeholder="RERA/PRM/KA/2024/...">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ COMMERCIAL / FINANCE ════════════════ -->
+    <div class="page" id="page-finance">
+      <div class="action-bar">
+        <strong style="font-size:14px">💰 Commercial & Finance Data — ZLAND_FIN</strong>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" onclick="showToast('success','Finance data saved. FI posting triggered for asset capitalisation.')">💾 Save &amp; Post to FI</button>
+        <button class="btn btn-secondary" onclick="showToast('info','FI posting queued for next batch run.')">📤 Queue FI Posting</button>
+        <button class="btn btn-ghost">✕ Cancel</button>
+      </div>
+      <div style="padding:16px 24px;flex:1;overflow-y:auto">
+        <div class="msg-strip warning">⚠️ Saving this record will trigger <strong>FI-AA Asset Capitalisation (T-code: AS01)</strong> and <strong>FI-GL journal posting (T-code: FB50)</strong> automatically via ABAP program ZLAND_FI_POST.</div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">💵</span> Acquisition Costs</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label class="form-label">Acquisition Cost (₹) <span class="req">*</span></label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Stamp Duty (₹)</label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Registration Charges (₹)</label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Total Cost (₹)</label>
+                <div class="form-control-display">Auto-calculated</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Compensation Paid (₹)</label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Compensation Payable (₹)</label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cost per Sq. Meter (₹)</label>
+                <div class="form-control-display">Auto-calculated</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cost per Bigha (₹)</label>
+                <div class="form-control-display">Auto-calculated</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">🏢</span> Lease Data (if Leasehold)</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label class="form-label">Lease Premium (₹)</label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Annual Lease Rent (₹)</label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Lease Start Date</label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Lease End Date</label>
+                <input type="date" class="form-control">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">💰</span> Sale Data (if Sold)</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label class="form-label">Sale Status</label>
+                <select class="form-control"><option>Not Sold</option><option>Complete &amp; Sold</option><option>Under Construction</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sale Value (₹)</label>
+                <input type="number" class="form-control" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sale Date</label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Gain / Loss (₹)</label>
+                <div class="form-control-display">Auto-calculated</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FI Mapping -->
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">🔗</span> FI Account Assignment</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-4">
+              <div class="form-group">
+                <label class="form-label">Asset Class (FI-AA)</label>
+                <select class="form-control"><option>5000 — Land</option><option>5001 — Land Under Development</option><option>5002 — Land Leasehold</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cost Center</label>
+                <input type="text" class="form-control" placeholder="e.g. CC-LAND-LKO">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Profit Center</label>
+                <input type="text" class="form-control" placeholder="e.g. PC-REALESTATE">
+              </div>
+              <div class="form-group">
+                <label class="form-label">WBS Element</label>
+                <input type="text" class="form-control" placeholder="e.g. SHL-LKO-LAND">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GL Account — Land (Dr)</label>
+                <input type="text" class="form-control" value="150100" readonly style="font-family:var(--mono)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GL Account — Payable (Cr)</label>
+                <input type="text" class="form-control" value="210100" readonly style="font-family:var(--mono)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GL — Stamp Duty (Dr)</label>
+                <input type="text" class="form-control" value="150110" readonly style="font-family:var(--mono)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Posting Date</label>
+                <input type="date" class="form-control">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ FI INTEGRATION ════════════════ -->
+    <div class="page" id="page-fi">
+      <div class="action-bar">
+        <strong style="font-size:14px">🏦 FI Module Integration — FI-AA · FI-AP · FI-GL</strong>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" onclick="showToast('success','FI-AA asset batch posted. 47 assets capitalised successfully. Journal Ref: FI-2026-88142')">▶ Run FI-AA Batch Post</button>
+        <button class="btn btn-secondary" onclick="showToast('success','FI-AP vendor payments released for 12 sellers. Ref: AP-2026-00231')">💳 Release AP Payments</button>
+        <button class="btn btn-ghost" onclick="showToast('info','GL reconciliation report generated.')">📊 GL Reconciliation</button>
+      </div>
+      <div style="padding:16px 24px;flex:1;overflow-y:auto">
+
+        <div class="fi-panel">
+          <h3>🔗 SAP FI Integration Architecture — ZLAND_ACQ ↔ FI Module</h3>
+          <div class="fi-modules">
+            <div class="fi-module active" onclick="this.classList.toggle('active')">
+              <div class="fi-module-code">FI-AA · Module 1</div>
+              <div class="fi-module-name">Asset Accounting</div>
+              <div class="fi-module-desc">Land parcel capitalised as fixed asset. Asset Class 5000 (Land). No depreciation. T-Code: AS01, AS02, ABUMN</div>
+              <div class="fi-module-status"><div class="fi-dot"></div> 1,847 assets active · 368 pending</div>
+            </div>
+            <div class="fi-module" onclick="this.classList.toggle('active')">
+              <div class="fi-module-code">FI-AP · Module 2</div>
+              <div class="fi-module-name">Accounts Payable</div>
+              <div class="fi-module-desc">Seller treated as one-time / recurring vendor. Payment via F-53, F-58. Stamp duty & regn. charges via separate AP doc.</div>
+              <div class="fi-module-status"><div class="fi-dot"></div> 643 vendors · 47 open items</div>
+            </div>
+            <div class="fi-module" onclick="this.classList.toggle('active')">
+              <div class="fi-module-code">FI-GL · Module 3</div>
+              <div class="fi-module-name">General Ledger</div>
+              <div class="fi-module-desc">Dr Land Asset 150100 / Cr Vendor Payable 210100. Stamp duty Dr 150110. Compensation Dr 150120. T-Code: FB50</div>
+              <div class="fi-module-status"><div class="fi-dot pending"></div> 12 postings pending · ₹84.26L total</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FI Posting Log -->
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">📒</span> FI Posting Log (Last 10)</div></div>
+          <div class="sap-table-wrap">
+            <table class="sap-table" style="font-size:12.5px">
+              <thead><tr><th>Doc No.</th><th>Type</th><th>FI Module</th><th>Land ID</th><th>Village / Khasra</th><th>Amount (₹)</th><th>GL Dr</th><th>GL Cr</th><th>Post Date</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:var(--mono)">FI-2026-88130</td><td>Asset Cap.</td><td><span class="chip chip-info">FI-AA</span></td><td>LND-2026-0810</td><td>Baghamau / 46</td><td style="text-align:right">₹ 4,25,000</td><td>150100</td><td>210100</td><td>18-Feb-2026</td><td><span class="chip chip-success">Posted</span></td></tr>
+                <tr><td style="font-family:var(--mono)">FI-2026-88131</td><td>Stamp Duty</td><td><span class="chip chip-info">FI-GL</span></td><td>LND-2026-0810</td><td>Baghamau / 46</td><td style="text-align:right">₹ 21,250</td><td>150110</td><td>210200</td><td>18-Feb-2026</td><td><span class="chip chip-success">Posted</span></td></tr>
+                <tr><td style="font-family:var(--mono)">FI-2026-88132</td><td>AP Payment</td><td><span class="chip chip-warning">FI-AP</span></td><td>LND-2026-0810</td><td>Baghamau / 46</td><td style="text-align:right">₹ 4,46,250</td><td>210100</td><td>100100</td><td>18-Feb-2026</td><td><span class="chip chip-success">Posted</span></td></tr>
+                <tr><td style="font-family:var(--mono)">FI-2026-88140</td><td>Asset Cap.</td><td><span class="chip chip-info">FI-AA</span></td><td>LND-2026-1609</td><td>Khajoorgaon / 248</td><td style="text-align:right">₹ 8,70,000</td><td>150100</td><td>210100</td><td>17-Feb-2026</td><td><span class="chip chip-warning">Pending</span></td></tr>
+                <tr><td style="font-family:var(--mono)">FI-2026-88141</td><td>Compensation</td><td><span class="chip chip-info">FI-GL</span></td><td>LND-2026-1609</td><td>Khajoorgaon / 248</td><td style="text-align:right">₹ 1,20,000</td><td>150120</td><td>210300</td><td>17-Feb-2026</td><td><span class="chip chip-error">Error</span></td></tr>
+                <tr><td style="font-family:var(--mono)">FI-2026-88120</td><td>Asset Cap.</td><td><span class="chip chip-info">FI-AA</span></td><td>LND-2025-2015</td><td>Bakkas / 3</td><td style="text-align:right">₹ 2,10,000</td><td>150100</td><td>210100</td><td>10-Feb-2026</td><td><span class="chip chip-success">Posted</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GL Account Mapping -->
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">🗂️</span> GL Account Chart of Accounts — Land Module</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-2">
+              <div>
+                <table class="sap-table" style="font-size:12.5px">
+                  <thead><tr><th>GL Account</th><th>Description</th><th>Type</th></tr></thead>
+                  <tbody>
+                    <tr><td style="font-family:var(--mono)">150100</td><td>Land — Freehold</td><td><span class="chip chip-info">Asset</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">150101</td><td>Land — Leasehold</td><td><span class="chip chip-info">Asset</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">150110</td><td>Stamp Duty Capitalised</td><td><span class="chip chip-info">Asset</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">150120</td><td>Compensation — Land</td><td><span class="chip chip-info">Asset</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">150130</td><td>Land Dev. Expenses</td><td><span class="chip chip-info">Asset</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">210100</td><td>Vendor Payable — Land</td><td><span class="chip chip-neutral">Liability</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">210200</td><td>Govt. Dues Payable</td><td><span class="chip chip-neutral">Liability</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">210300</td><td>Compensation Payable</td><td><span class="chip chip-neutral">Liability</span></td></tr>
+                    <tr><td style="font-family:var(--mono)">100100</td><td>Bank — Current Account</td><td><span class="chip chip-success">Bank</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-block">
+<span class="cmt">* ABAP: FI-AA Asset creation from Land Master</span>
+<span class="kw">CALL FUNCTION</span> <span class="str">'BAPI_FIXEDASSET_CREATE1'</span>
+  <span class="kw">EXPORTING</span>
+    companycode    = lv_bukrs
+    assetclass     = <span class="str">'5000'</span>   <span class="cmt">"Land</span>
+  <span class="kw">IMPORTING</span>
+    asset          = lv_anln1
+  <span class="kw">TABLES</span>
+    generaldata    = lt_general
+    postinginfo    = lt_posting
+    return         = lt_return.
+
+<span class="cmt">* FI-GL Posting: Dr Land / Cr Vendor</span>
+<span class="kw">CALL FUNCTION</span> <span class="str">'BAPI_ACC_DOCUMENT_POST'</span>
+  <span class="kw">EXPORTING</span>
+    documentheader = ls_header
+  <span class="kw">TABLES</span>
+    accountgl      = lt_gl_items
+    accountpayable = lt_ap_items
+    return         = lt_return.
+
+<span class="kw">IF</span> lt_return <span class="kw">IS NOT INITIAL</span>.
+  <span class="kw">CALL FUNCTION</span> <span class="str">'BAPI_TRANSACTION_ROLLBACK'</span>.
+<span class="kw">ELSE</span>.
+  <span class="kw">CALL FUNCTION</span> <span class="str">'BAPI_TRANSACTION_COMMIT'</span>
+    <span class="kw">EXPORTING</span> wait = <span class="str">'X'</span>.
+<span class="kw">ENDIF</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ ATTACHMENTS ════════════════ -->
+    <div class="page" id="page-attachments">
+      <div class="action-bar">
+        <strong style="font-size:14px">📎 Document Attachments — GOS / DMS Integration</strong>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" onclick="showToast('success','Documents uploaded to SAP GOS. Object links created.')">⬆ Upload to SAP GOS</button>
+        <button class="btn btn-ghost">⬇ Download All</button>
+      </div>
+      <div style="padding:16px 24px;flex:1;overflow-y:auto">
+        <div class="msg-strip info">ℹ️ Documents are stored in <strong>SAP GOS (Generic Object Services)</strong> linked to the Land Master record. DMS T-Code: <strong>CV01N / OAOR</strong>. Max file size: 50MB per document.</div>
+
+        <div class="form-grid form-grid-2">
+          <div>
+            <div class="form-section">
+              <div class="form-section-header"><div class="form-section-title"><span class="ico">📋</span> Required Documents Checklist</div></div>
+              <div class="form-section-body" style="padding:0">
+                <div class="attach-list" style="margin:0;padding:12px">
+                  <div class="attach-item"><div class="attach-item-icon">📄</div><div class="attach-item-info"><div class="attach-item-name">Sale Deed / Registry</div><div class="attach-item-meta">DEED_7548_BAGHAMAU_46.pdf · 2.4 MB</div></div><span class="chip chip-success">Uploaded</span></div>
+                  <div class="attach-item"><div class="attach-item-icon">📋</div><div class="attach-item-info"><div class="attach-item-name">Khatauni (Revenue Record)</div><div class="attach-item-meta">KHATAUNI_BAGHAMAU_2026.pdf · 1.1 MB</div></div><span class="chip chip-success">Uploaded</span></div>
+                  <div class="attach-item"><div class="attach-item-icon">📝</div><div class="attach-item-info"><div class="attach-item-name">Mutation Order</div><div class="attach-item-meta">Not uploaded</div></div><span class="chip chip-warning">Missing</span></div>
+                  <div class="attach-item"><div class="attach-item-icon">🗺️</div><div class="attach-item-info"><div class="attach-item-name">Site Plan / Map</div><div class="attach-item-meta">SITEPLAN_BAGHAMAU_Z1.dwg · 8.2 MB</div></div><span class="chip chip-success">Uploaded</span></div>
+                  <div class="attach-item"><div class="attach-item-icon">✅</div><div class="attach-item-info"><div class="attach-item-name">Layout Approval</div><div class="attach-item-meta">Not uploaded</div></div><span class="chip chip-warning">Missing</span></div>
+                  <div class="attach-item"><div class="attach-item-icon">🏦</div><div class="attach-item-info"><div class="attach-item-name">Mortgage NOC</div><div class="attach-item-meta">Not required for this parcel</div></div><span class="chip chip-neutral">N/A</span></div>
+                  <div class="attach-item"><div class="attach-item-icon">⚖️</div><div class="attach-item-info"><div class="attach-item-name">Court Documents</div><div class="attach-item-meta">Not applicable</div></div><span class="chip chip-neutral">N/A</span></div>
+                  <div class="attach-item"><div class="attach-item-icon">🔍</div><div class="attach-item-info"><div class="attach-item-name">DDR Report</div><div class="attach-item-meta">DDR_RPT_BAGHAMAU_46_2026.pdf · 0.8 MB</div></div><span class="chip chip-success">Uploaded</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="attach-zone" onclick="showToast('info','File upload dialog would open here. Supported: PDF, DWG, JPG, PNG (max 50MB)')">
+              <div style="font-size:36px">📂</div>
+              <p>Click to upload or drag & drop files here</p>
+              <p style="font-size:11px;color:var(--sap-text3);margin-top:4px">PDF, DWG, JPG, PNG · Max 50MB · Stored in SAP GOS</p>
+            </div>
+            <div style="margin-top:16px" class="form-section">
+              <div class="form-section-header"><div class="form-section-title"><span class="ico">💡</span> SAP GOS / DMS Info</div></div>
+              <div class="form-section-body">
+                <div class="code-block" style="font-size:11px">
+<span class="cmt">* SAP GOS Object Link Creation</span>
+<span class="kw">CALL FUNCTION</span> <span class="str">'GOS_EXECUTE_SERVICE'</span>
+  <span class="kw">EXPORTING</span>
+    p_object_id  = lv_land_id
+    p_object_type = <span class="str">'ZLAND_MST'</span>
+    p_service    = <span class="str">'ATTA'</span>.
+
+<span class="cmt">* DMS Document Info Record</span>
+<span class="kw">CALL FUNCTION</span> <span class="str">'BAPI_DOCUMENT_CREATE2'</span>
+  <span class="kw">EXPORTING</span>
+    documenttype    = <span class="str">'ZLD'</span>
+    documentnumber  = lv_doc_no
+    documentversion = <span class="str">'00'</span>
+    documentpart    = <span class="str">'000'</span>
+  <span class="kw">TABLES</span>
+    documentfiles   = lt_files
+    return          = lt_return.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ ABAP TECH SPEC ════════════════ -->
+    <div class="page" id="page-techspec">
+      <div class="action-bar">
+        <strong style="font-size:14px">⌨️ ABAP Technical Specification — ZLAND_ACQ Suite</strong>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" onclick="showToast('info','Technical spec exported to Word document.')">⬇ Export Spec</button>
+      </div>
+      <div style="padding:16px 24px;flex:1;overflow-y:auto">
+
+        <!-- Object list -->
+        <div class="form-section" style="margin-bottom:16px">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">📦</span> SAP Repository Objects to Create</div></div>
+          <div class="sap-table-wrap">
+            <table class="sap-table" style="font-size:12.5px">
+              <thead><tr><th>Object Type</th><th>Name</th><th>Description</th><th>T-Code / Path</th><th>Layer</th></tr></thead>
+              <tbody>
+                <tr><td><span class="chip chip-info">TABLE</span></td><td style="font-family:var(--mono)">ZLAND_MASTER</td><td>Land Parcel Master Data</td><td>SE11</td><td>Application</td></tr>
+                <tr><td><span class="chip chip-info">TABLE</span></td><td style="font-family:var(--mono)">ZLAND_TITLE</td><td>Title & Ownership Data</td><td>SE11</td><td>Application</td></tr>
+                <tr><td><span class="chip chip-info">TABLE</span></td><td style="font-family:var(--mono)">ZLAND_FINANCE</td><td>Commercial & Finance Data</td><td>SE11</td><td>Application</td></tr>
+                <tr><td><span class="chip chip-info">TABLE</span></td><td style="font-family:var(--mono)">ZLAND_APPROV</td><td>Land Use & Approvals</td><td>SE11</td><td>Application</td></tr>
+                <tr><td><span class="chip chip-info">TABLE</span></td><td style="font-family:var(--mono)">ZLAND_ATTACH</td><td>Document Attachment Registry</td><td>SE11</td><td>Application</td></tr>
+                <tr><td><span class="chip chip-info">TABLE</span></td><td style="font-family:var(--mono)">ZLAND_FI_LOG</td><td>FI Posting Log</td><td>SE11</td><td>Application</td></tr>
+                <tr><td><span class="chip chip-neutral">NROBJ</span></td><td style="font-family:var(--mono)">ZLAND_ID</td><td>Number Range: LND-YYYY-NNNN</td><td>SNRO</td><td>Customising</td></tr>
+                <tr><td><span class="chip chip-success">PROG</span></td><td style="font-family:var(--mono)">ZLAND_MAIN</td><td>Main Fiori Backend OData Service</td><td>SE38 / SEGW</td><td>Backend</td></tr>
+                <tr><td><span class="chip chip-success">PROG</span></td><td style="font-family:var(--mono)">ZLAND_FI_POST</td><td>FI-AA/AP/GL Batch Posting Program</td><td>SE38</td><td>Integration</td></tr>
+                <tr><td><span class="chip chip-success">PROG</span></td><td style="font-family:var(--mono)">ZLAND_RPT_DDR</td><td>DDR Report — ALV Output</td><td>SE38</td><td>Reports</td></tr>
+                <tr><td><span class="chip chip-success">PROG</span></td><td style="font-family:var(--mono)">ZLAND_RPT_MAIN</td><td>Main Register ALV Report</td><td>SE38</td><td>Reports</td></tr>
+                <tr><td><span class="chip chip-warning">ODATA</span></td><td style="font-family:var(--mono)">ZLAND_SRV_0001</td><td>OData Service for Fiori App</td><td>SEGW / /IWFND/</td><td>API</td></tr>
+                <tr><td><span class="chip chip-warning">UI5</span></td><td style="font-family:var(--mono)">ZLAND_ACQ_UI</td><td>SAP Fiori UI5 App</td><td>Web IDE / BAS</td><td>Frontend</td></tr>
+                <tr><td><span class="chip chip-neutral">ROLE</span></td><td style="font-family:var(--mono)">Z_LAND_ACQ_USER</td><td>Role: Land Acquisition User</td><td>PFCG</td><td>Security</td></tr>
+                <tr><td><span class="chip chip-neutral">ROLE</span></td><td style="font-family:var(--mono)">Z_LAND_ACQ_ADMIN</td><td>Role: Land Acquisition Admin</td><td>PFCG</td><td>Security</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ABAP Table Structures -->
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">💻</span> ABAP Dictionary — ZLAND_MASTER Table Definition (SE11)</div></div>
+          <div class="form-section-body">
+            <div class="code-block">
+<span class="cmt">*======================================================*</span>
+<span class="cmt">* TABLE: ZLAND_MASTER                                  *</span>
+<span class="cmt">* DESC:  Land Parcel Master Data                        *</span>
+<span class="cmt">* OWNER: ZLAND Development Team                         *</span>
+<span class="cmt">*======================================================*</span>
+
+<span class="kw">FIELD</span>       <span class="type">TYPE</span>              <span class="obj">LENGTH</span>   <span class="str">DESCRIPTION</span>
+MANDT       MANDT              3       Client
+LAND_ID     CHAR               20      Land ID (Primary Key — LND-YYYY-NNNN)
+BUKRS       BUKRS              4       Company Code
+PROJECT     <span class="type">ZLAND_PROJECT</span>     30      Project Name (Domain)
+STATE       CHAR               30      State
+DISTRICT    CHAR               30      District
+TEHSIL      CHAR               30      Tehsil
+VILLAGE     CHAR               50      Village Name
+KHASRA_NO   CHAR               20      Khasra / Survey Number
+MIN_NO      CHAR               10      Sub-Division / Min Number
+RURAL_URB   <span class="type">ZLAND_RURAL</span>       1       R=Rural U=Urban (Domain)
+AREA_KH     <span class="type">QUAN</span>               13.4    Area as per Khatauni (Hectare)
+AREA_PUR    <span class="type">QUAN</span>               13.4    Area Purchased (Hectare)
+AREA_BIGHA  <span class="type">QUAN</span>               13.4    Area in Bigha (Calculated)
+AREA_ACRE   <span class="type">QUAN</span>               13.4    Area in Acre (Calculated)
+AREA_SQM    <span class="type">QUAN</span>               13.4    Area in Sq. Meter (Calculated)
+GPS_LAT     CHAR               20      GPS Latitude
+GPS_LON     CHAR               20      GPS Longitude
+LOC_HIER    CHAR               100     Location Hierarchy
+FI_ASSET    CHAR               12      FI Asset Number (FI-AA Link)
+CREATED_BY  UNAME              12      Created By
+CREATED_AT  <span class="type">DATS</span>               8       Created Date
+CHANGED_BY  UNAME              12      Last Changed By
+CHANGED_AT  <span class="type">DATS</span>               8       Last Changed Date
+STATUS      <span class="type">ZLAND_STATUS</span>      1       A=Active D=Draft X=Archived
+            </div>
+
+            <div class="code-block">
+<span class="cmt">* ABAP Program: ZLAND_FI_POST — FI-AA Capitalisation</span>
+<span class="kw">REPORT</span> zland_fi_post.
+
+<span class="kw">TABLES</span>: zland_master, zland_finance, zland_fi_log.
+
+<span class="kw">DATA</span>: lt_land   <span class="kw">TYPE TABLE OF</span> zland_master,
+      ls_land   <span class="kw">TYPE</span> zland_master,
+      ls_fin    <span class="kw">TYPE</span> zland_finance,
+      lv_asset  <span class="kw">TYPE</span> anln1,
+      lt_return <span class="kw">TYPE TABLE OF</span> bapiret2.
+
+<span class="cmt">* Fetch all land records pending FI posting</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> zland_master
+  <span class="kw">INTO TABLE</span> lt_land
+  <span class="kw">WHERE</span> fi_asset <span class="kw">IS INITIAL</span>
+    <span class="kw">AND</span> status = <span class="str">'A'</span>.
+
+<span class="kw">LOOP AT</span> lt_land <span class="kw">INTO</span> ls_land.
+  <span class="kw">SELECT SINGLE</span> * <span class="kw">FROM</span> zland_finance
+    <span class="kw">INTO</span> ls_fin
+    <span class="kw">WHERE</span> land_id = ls_land-land_id.
+
+  <span class="cmt">* Step 1: Create FI-AA Asset</span>
+  <span class="kw">PERFORM</span> create_fi_asset <span class="kw">USING</span> ls_land ls_fin
+                          <span class="kw">CHANGING</span> lv_asset lt_return.
+
+  <span class="kw">IF</span> lv_asset <span class="kw">IS NOT INITIAL</span>.
+    <span class="cmt">* Step 2: Post FI-GL Journal Entry</span>
+    <span class="kw">PERFORM</span> post_gl_document <span class="kw">USING</span> ls_land ls_fin lv_asset.
+    <span class="cmt">* Step 3: Update Land Master with Asset No.</span>
+    <span class="kw">UPDATE</span> zland_master <span class="kw">SET</span> fi_asset = lv_asset
+      <span class="kw">WHERE</span> land_id = ls_land-land_id.
+    <span class="cmt">* Step 4: Log the posting</span>
+    <span class="kw">PERFORM</span> write_fi_log <span class="kw">USING</span> ls_land lv_asset.
+  <span class="kw">ENDIF</span>.
+<span class="kw">ENDLOOP</span>.
+<span class="kw">COMMIT WORK</span>.
+            </div>
+          </div>
+        </div>
+
+        <!-- OData / Fiori -->
+        <div class="form-section">
+          <div class="form-section-header"><div class="form-section-title"><span class="ico">🌐</span> OData Service & Fiori App Architecture</div></div>
+          <div class="form-section-body">
+            <div class="form-grid form-grid-2">
+              <div class="code-block" style="font-size:11px">
+<span class="cmt">* OData Service: ZLAND_SRV</span>
+<span class="cmt">* T-Code: SEGW (Gateway Service Builder)</span>
+
+<span class="str">EntitySets:</span>
+  LandMasterSet      → ZLAND_MASTER
+  TitleOwnershipSet  → ZLAND_TITLE
+  FinanceSet         → ZLAND_FINANCE
+  ApprovalsSet       → ZLAND_APPROV
+  AttachmentsSet     → ZLAND_ATTACH
+  FIPostingLogSet    → ZLAND_FI_LOG
+
+<span class="str">Function Imports:</span>
+  PostToFIAA()       → Calls ZLAND_FI_POST
+  GenerateLandID()   → SNRO ZLAND_ID
+  GenerateDDR()      → ZLAND_RPT_DDR
+  ValidateKhasra()   → Duplicate check
+
+<span class="str">Fiori App Metadata:</span>
+  App ID:     com.shalimar.zland.acq
+  Tech Name:  ZLAND_ACQ_UI
+  OData Ver:  V2
+  Auth:       SAP OAuth / SAML
+  Launchpad:  /sap/bc/ui5_ui5/sap/zland_acq/
+              </div>
+              <div class="code-block" style="font-size:11px">
+<span class="cmt">// Fiori manifest.json (key sections)</span>
+{
+  <span class="str">"sap.app"</span>: {
+    <span class="str">"id"</span>: <span class="str">"com.shalimar.zland.acq"</span>,
+    <span class="str">"type"</span>: <span class="str">"application"</span>,
+    <span class="str">"title"</span>: <span class="str">"Land Acquisition"</span>,
+    <span class="str">"dataSources"</span>: {
+      <span class="str">"mainService"</span>: {
+        <span class="str">"uri"</span>: <span class="str">"/sap/opu/odata/sap/ZLAND_SRV/"</span>,
+        <span class="str">"type"</span>: <span class="str">"OData"</span>
+      }
+    }
+  },
+  <span class="str">"sap.fiori"</span>: {
+    <span class="str">"registrationIds"</span>: [<span class="str">"F-ZLAND001"</span>],
+    <span class="str">"archeType"</span>: <span class="str">"transactional"</span>
+  },
+  <span class="str">"sap.ui5"</span>: {
+    <span class="str">"dependencies"</span>: {
+      <span class="str">"minUI5Version"</span>: <span class="str">"1.108.0"</span>,
+      <span class="str">"libs"</span>: {
+        <span class="str">"sap.m"</span>: {},
+        <span class="str">"sap.ui.layout"</span>: {},
+        <span class="str">"sap.uxap"</span>: {},
+        <span class="str">"sap.fe.templates"</span>: {}
+      }
+    }
+  }
+}
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: New Parcel -->
+<div class="modal-overlay" id="modal-new">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:20px">🏗</span>
+      <h3>Create New Land Parcel — ZLAND_ACQ</h3>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="msg-strip info" style="margin-bottom:16px">ℹ️ A <strong>Land ID</strong> will be auto-generated on save using Number Range Object <code>ZLAND_ID</code>.</div>
+      <div class="form-grid" style="gap:12px 20px">
+        <div class="form-group"><label class="form-label">Company Code <span class="req">*</span></label><select class="form-control"><option>1000 — Shalimar Corp</option><option>1100 — ANS Developers</option><option>1200 — Shalimar Lakecity</option></select></div>
+        <div class="form-group"><label class="form-label">Project <span class="req">*</span></label><select class="form-control"><option>ONE WORLD</option><option>PARADISE</option><option>GARDEN BAY</option><option>KHAJOORGAON</option><option>BAKKAS</option><option>SHIVDHARA</option></select></div>
+        <div class="form-group"><label class="form-label">Village <span class="req">*</span></label><input type="text" class="form-control" placeholder="e.g. BAGHAMAU"></div>
+        <div class="form-group"><label class="form-label">Khasra No. <span class="req">*</span></label><input type="text" class="form-control" placeholder="e.g. 46"></div>
+        <div class="form-group"><label class="form-label">Min / Sub-Div</label><input type="text" class="form-control" placeholder="e.g. /KA"></div>
+        <div class="form-group"><label class="form-label">Rural / Urban</label><select class="form-control"><option>URBAN</option><option>RURAL</option></select></div>
+        <div class="form-group"><label class="form-label">Area Khatauni (Ha) <span class="req">*</span></label><input type="number" class="form-control" placeholder="0.0000" step="0.0001"></div>
+        <div class="form-group"><label class="form-label">Area Purchased (Ha) <span class="req">*</span></label><input type="number" class="form-control" placeholder="0.0000" step="0.0001"></div>
+        <div class="form-group"><label class="form-label">Seller Name <span class="req">*</span></label><input type="text" class="form-control" placeholder="Full legal name"></div>
+        <div class="form-group"><label class="form-label">Deed No.</label><input type="text" class="form-control" placeholder="e.g. 7548"></div>
+        <div class="form-group"><label class="form-label">Registration Date</label><input type="date" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Doc Type</label><select class="form-control"><option>Sale Deed</option><option>JDA</option><option>Lease Deed</option><option>ATS</option><option>Exchange Deed</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-secondary" onclick="closeModal();showToast('info','Record saved as draft. Land ID: LND-2026-2216')">Save as Draft</button>
+      <button class="btn btn-primary" onclick="closeModal();showToast('success','Land parcel LND-2026-2216 created. Proceed to Title & Finance data.')">Save &amp; Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST AREA -->
+<div class="toast-area" id="toast-area"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// SAMPLE DATA — mirrors real Excel data structure
+// ═══════════════════════════════════════════════
+const SAMPLE = [
+  {sno:1,village:'BAGHAMAU',khasra:'24',min:'',kh:0.134,pur:0.0663,seller:'',purchaser:'NEW RESUMPTION',deed:'',date:'',layout:'OUT',mutation:'',dispute:'DISPUTED',doctype:'SALE DEED',ru:'URBAN',mortgage:'',record:''},
+  {sno:2,village:'BAGHAMAU',khasra:'25',min:'',kh:0.139,pur:0.1078,seller:'',purchaser:'NEW RESUMPTION',deed:'',date:'',layout:'OUT',mutation:'',dispute:'DISPUTED',doctype:'SALE DEED',ru:'URBAN',mortgage:'',record:''},
+  {sno:3,village:'BAGHAMAU',khasra:'36',min:'',kh:0.443,pur:0.443,seller:'AJEEM',purchaser:'SARASWATI INFOTECH PVT. LTD.',deed:'5926',date:'2006-06-26',layout:'OUT',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'SBI',record:'IRON-5'},
+  {sno:4,village:'BAGHAMAU',khasra:'44',min:'',kh:0.27,pur:0.27,seller:'',purchaser:'NEW ACQUISITION',deed:'',date:'',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'',record:''},
+  {sno:5,village:'BAGHAMAU',khasra:'45',min:'',kh:0.025,pur:0.025,seller:'',purchaser:'NEW ACQUISITION',deed:'',date:'',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'',record:''},
+  {sno:6,village:'BAGHAMAU',khasra:'46',min:'',kh:0.025,pur:0.013,seller:'ANSC',purchaser:'ANSD',deed:'4664',date:'2024-05-06',layout:'OUT',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'AXIS BANK',record:'BACK WHITE'},
+  {sno:7,village:'BAGHAMAU',khasra:'47',min:'',kh:0.678,pur:0.339,seller:'ANSC',purchaser:'ANSD',deed:'4664',date:'2024-05-06',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'AXIS BANK',record:'BACK WHITE'},
+  {sno:8,village:'BAGHAMAU',khasra:'51',min:'',kh:0.471,pur:0.471,seller:'OM NAMAH SHIVAY ESTATES',purchaser:'DEVRISHI DEVELOPERS PVT. LTD.',deed:'7347',date:'2011-06-08',layout:'OUT',mutation:'DONE',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'SBI',record:'SCANNED'},
+  {sno:9,village:'BAGHAMAU',khasra:'52',min:'',kh:0.202,pur:0.202,seller:'VIDYA DEVI',purchaser:'ANS CONSTRUCTION PVT.LTD',deed:'7548',date:'2006-08-14',layout:'OUT',mutation:'DONE',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'ORIGINAL',record:'SCANNED'},
+  {sno:10,village:'BAGHAMAU',khasra:'53',min:'',kh:0.186,pur:0.186,seller:'SHIV NARAIN',purchaser:'ANS CONSTRUCTION PVT.LTD',deed:'7548',date:'2006-08-14',layout:'IN',mutation:'DONE',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'ORIGINAL',record:'SCANNED'},
+  {sno:11,village:'KHAJOORGAON',khasra:'100',min:'',kh:0.45,pur:0.45,seller:'RAMESH SINGH',purchaser:'ANS DEVELOPERS PVT LTD',deed:'9870',date:'2015-03-12',layout:'IN',mutation:'DONE',dispute:'',doctype:'SALE DEED',ru:'RURAL',mortgage:'KMBL',record:'SCANNED'},
+  {sno:12,village:'KHAJOORGAON',khasra:'101',min:'',kh:0.32,pur:0.32,seller:'SURESH YADAV',purchaser:'ANS DEVELOPERS PVT LTD',deed:'9871',date:'2015-03-12',layout:'IN',mutation:'NOT DONE',dispute:'',doctype:'SALE DEED',ru:'RURAL',mortgage:'KMBL',record:'SCANNED'},
+  {sno:13,village:'KHAJOORGAON',khasra:'248',min:'',kh:0.67,pur:0.67,seller:'GULZARA',purchaser:'ANS DEVELOPERS PVT LTD',deed:'12456',date:'2016-07-20',layout:'IN',mutation:'NOT DONE',dispute:'DISPUTED',doctype:'SALE DEED',ru:'RURAL',mortgage:'KMBL',record:'BACK WHITE'},
+  {sno:14,village:'BAKKAS',khasra:'3',min:'/2',kh:0.164,pur:0.0274,seller:'NANHU LAL & OTHERS',purchaser:'HBZ HEIGHTS INFRA PVT LTD',deed:'31232',date:'2025-09-08',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'',record:''},
+  {sno:15,village:'BAKKAS',khasra:'9',min:'',kh:0.699,pur:0.233,seller:'JATIN GURNANI',purchaser:'HBZ HEIGHTS INFRA PVT LTD',deed:'20358',date:'2025-06-23',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'',record:''},
+  {sno:16,village:'GHAILA',khasra:'97',min:'',kh:0.441,pur:0.2205,seller:'SRI RADHE S/O MAKKU',purchaser:'SHALIMAR KSMB PROJECTS',deed:'17733',date:'2023-11-30',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'',record:''},
+  {sno:17,village:'SHIVDHARA',khasra:'86 A',min:'',kh:0.045,pur:0.015,seller:'GANGA SAGAR',purchaser:'DEVRISHI DEVELOPERS PVT LTD',deed:'8803',date:'2025-03-20',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'RURAL',mortgage:'VISTRA',record:''},
+  {sno:18,village:'SHIVDHARA',khasra:'86 BA',min:'',kh:0.51,pur:0.17,seller:'GANGA SAGAR',purchaser:'DEVRISHI DEVELOPERS PVT LTD',deed:'8803',date:'2025-03-20',layout:'IN',mutation:'',dispute:'',doctype:'SALE DEED',ru:'RURAL',mortgage:'VISTRA',record:''},
+  {sno:19,village:'BHAISORA',khasra:'266',min:'',kh:0.179,pur:0.1432,seller:'V.M.V.H. INFRATECH LLP',purchaser:'SHALIMAR LAKECITY PVT. LTD.',deed:'2649',date:'2025-03-11',layout:'IN',mutation:'',dispute:'',doctype:'JDA',ru:'URBAN',mortgage:'',record:''},
+  {sno:20,village:'MOHAMMADPUR CHOWKI',khasra:'289',min:'',kh:0.238,pur:0.238,seller:'',purchaser:'SAS COLONISERS PVT LTD',deed:'9056',date:'2007-12-20',layout:'IN',mutation:'DONE',dispute:'',doctype:'SALE DEED',ru:'URBAN',mortgage:'ORIGINAL',record:'A-3 RACK-1'},
+];
+
+// extend sample to 60 rows for demo
+const FULL_SAMPLE = [];
+for(let i=0;i<120;i++) { const r = {...SAMPLE[i%SAMPLE.length], sno: i+1}; FULL_SAMPLE.push(r); }
+
+let kFiltered = [...FULL_SAMPLE];
+let kPage = 1;
+const K_PER_PAGE = 20;
+
+function chipStatus(val, map) {
+  if(!val) return '<span class="chip chip-neutral">—</span>';
+  const cls = map[val] || 'chip-neutral';
+  return `<span class="chip ${cls}">${val}</span>`;
+}
+
+function renderKhasraTable() {
+  const start = (kPage-1)*K_PER_PAGE;
+  const slice = kFiltered.slice(start, start+K_PER_PAGE);
+  const tbody = document.getElementById('khasra-tbody');
+  const totKH = kFiltered.reduce((s,r)=>s+(r.kh||0),0);
+  const totPur = kFiltered.reduce((s,r)=>s+(r.pur||0),0);
+  document.getElementById('kft-kh').textContent = totKH.toFixed(4)+' Ha';
+  document.getElementById('kft-pur').textContent = totPur.toFixed(4)+' Ha';
+  document.getElementById('khasra-page-info').textContent = `Showing ${start+1}–${Math.min(start+K_PER_PAGE,kFiltered.length)} of ${kFiltered.length}`;
+  document.getElementById('kp-num').textContent = `Page ${kPage} of ${Math.ceil(kFiltered.length/K_PER_PAGE)}`;
+
+  tbody.innerHTML = slice.map(r => {
+    const lay = chipStatus(r.layout, {IN:'chip-success',OUT:'chip-error',PART:'chip-warning'});
+    const mut = r.mutation==='DONE'?'<span class="chip chip-success">DONE</span>':r.mutation==='NOT DONE'?'<span class="chip chip-warning">PENDING</span>':'<span class="chip chip-neutral">—</span>';
+    const disp = r.dispute?'<span class="chip chip-error">DISPUTED</span>':'<span class="chip chip-success">Clear</span>';
+    const mort = r.mortgage && r.mortgage!=='ORIGINAL' ? `<span class="chip chip-warning">${r.mortgage}</span>` : r.mortgage==='ORIGINAL'?'<span class="chip chip-info">ORIGINAL</span>':'<span class="chip chip-neutral">—</span>';
+    return `<tr>
+      <td>${r.sno}</td>
+      <td><strong>${r.village}</strong></td>
+      <td style="font-family:var(--mono);font-weight:600">${r.khasra}</td>
+      <td>${r.min||'—'}</td>
+      <td style="text-align:right;font-family:var(--mono)">${r.kh?r.kh.toFixed(4):'—'}</td>
+      <td style="text-align:right;font-family:var(--mono)">${r.pur?r.pur.toFixed(4):'—'}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.seller||'—'}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.purchaser||'—'}</td>
+      <td style="font-family:var(--mono)">${r.deed||'—'}</td>
+      <td>${r.date||'—'}</td>
+      <td>${r.doctype?`<span class="chip chip-info">${r.doctype}</span>`:'—'}</td>
+      <td>${lay}</td>
+      <td>${mut}</td>
+      <td>${disp}</td>
+      <td>${r.ru||'—'}</td>
+      <td>${mort}</td>
+      <td><button class="btn btn-ghost btn-sm" style="padding:0 8px;height:26px">✎ Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterKhasra(q) {
+  const village = document.getElementById('f-village-k').value;
+  const layout = document.getElementById('f-layout-k').value;
+  const search = (document.getElementById('khasra-search').value || q || '').toLowerCase();
+  kFiltered = FULL_SAMPLE.filter(r => {
+    if(village && r.village !== village) return false;
+    if(layout && r.layout !== layout) return false;
+    if(search) {
+      const hay = (r.village+r.khasra+r.seller+r.purchaser+r.deed).toLowerCase();
+      if(!hay.includes(search)) return false;
+    }
+    return true;
+  });
+  kPage = 1;
+  renderKhasraTable();
+}
+
+function khasraPage(dir) {
+  const pages = Math.ceil(kFiltered.length/K_PER_PAGE);
+  kPage = Math.max(1, Math.min(pages, kPage+dir));
+  renderKhasraTable();
+}
+
+// ═══ MODULE SWITCH ═══
+function switchModule(mod, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const pg = document.getElementById('page-'+mod);
+  if(pg) pg.classList.add('active');
+  if(el) el.classList.add('active');
+  if(mod==='khasra') renderKhasraTable();
+}
+
+// ═══ MODAL ═══
+function openNewParcel() {
+  document.getElementById('modal-new').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-new').classList.remove('open');
+}
+
+// ═══ TOAST ═══
+let toastId = 0;
+function showToast(type, msg) {
+  const area = document.getElementById('toast-area');
+  const div = document.createElement('div');
+  div.className = `toast ${type}`;
+  const icons = {success:'✅',warning:'⚠️',error:'❌',info:'ℹ️'};
+  div.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span style="flex:1">${msg}</span>`;
+  area.appendChild(div);
+  requestAnimationFrame(() => { requestAnimationFrame(() => div.classList.add('show')); });
+  setTimeout(() => { div.classList.remove('show'); setTimeout(()=>div.remove(), 300); }, 4500);
+}
+
+// Close modal on overlay click
+document.getElementById('modal-new').addEventListener('click', function(e) {
+  if(e.target===this) closeModal();
+});
+
+// Initial render
+renderKhasraTable();
+</script>
+</body>
+</html>
